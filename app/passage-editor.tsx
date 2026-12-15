@@ -2,7 +2,7 @@ import { Book02Icon } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import * as Haptics from 'expo-haptics';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
   Pressable,
@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { ModalToolbar } from '@/components/modal-toolbar';
 import { SegmentedControl } from '@/components/segmented-control';
 import { palette } from '@/constants/colors';
 import { fonts } from '@/constants/fonts';
@@ -81,11 +82,6 @@ export default function PassageEditorScreen() {
   const targetWpm = PACE_OPTIONS[paceIndex].wpm;
   const minutes = wordCount > 0 ? Math.max(1, Math.round(wordCount / targetWpm)) : 0;
   const canSave = title.trim().length > 0 && wordCount >= MIN_WORDS;
-
-  const handleClose = () => {
-    Haptics.selectionAsync();
-    router.back();
-  };
 
   /**
    * `addPassage` returns null when the write could not be verified, and in that
@@ -212,38 +208,12 @@ export default function PassageEditorScreen() {
         </Pressable>
       </ScrollView>
 
-      {/* Custom title on the LEFT of the header bar (iOS centers regular
-          titles), vertically centered via the fixed-size toolbar view.
-          hidesSharedBackground drops the iOS 26 glass capsule behind it. */}
-      <Stack.Toolbar placement="left">
-        <Stack.Toolbar.View hidesSharedBackground>
-          <View style={styles.headerTitleBox}>
-            <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-              New Passage
-            </Text>
-          </View>
-        </Stack.Toolbar.View>
-      </Stack.Toolbar>
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button icon="xmark" onPress={handleClose} />
-      </Stack.Toolbar>
+      <ModalToolbar title="New Passage" />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  // Toolbar views need one child with explicit width/height; centering
-  // vertically inside it keeps the text on the bar's middle line.
-  headerTitleBox: {
-    width: 200,
-    height: 36,
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 21,
-    fontFamily: fonts.semibold,
-    letterSpacing: -0.3,
-  },
   content: {
     padding: 20,
     paddingBottom: 48,

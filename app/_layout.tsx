@@ -66,6 +66,21 @@ function NavThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeProvider value={navTheme}>{children}</ThemeProvider>;
 }
 
+/** Shared options for the modal routes: transparent header whose background is
+ * the progressive blur, with the title supplied per-route by `ModalToolbar`. */
+function modalOptions(dark: boolean) {
+  return {
+    presentation: 'modal',
+    title: '',
+    headerTransparent: true,
+    headerShadowVisible: false,
+    headerBlurEffect: 'none',
+    headerBackground: () => (
+      <ProgressiveBlur direction="top" tint={dark ? 'dark' : 'light'} style={{ flex: 1 }} />
+    ),
+  } as const;
+}
+
 function RootLayout() {
   // Expo Go can't embed fonts at build time, so load them here. The splash
   // overlay needs no fonts, so it plays over the wait — only the routes
@@ -92,27 +107,13 @@ function RootLayout() {
                   name="session"
                   options={{ presentation: 'fullScreenModal', headerShown: false }}
                 />
-                {/* Keeps its native header: a custom left-placed title and the
-                    close button live in the stack toolbar (Stack.Toolbar inside
-                    the route). The shared progressive blur lets the form scroll
-                    beneath the toolbar without introducing a hard material edge. */}
-                <Stack.Screen
-                  name="passage-editor"
-                  options={{
-                    presentation: 'modal',
-                    title: '',
-                    headerTransparent: true,
-                    headerShadowVisible: false,
-                    headerBlurEffect: 'none',
-                    headerBackground: () => (
-                      <ProgressiveBlur
-                        direction="top"
-                        tint={dark ? 'dark' : 'light'}
-                        style={{ flex: 1 }}
-                      />
-                    ),
-                  }}
-                />
+                {/* Modals keep their native header: a custom left-placed title
+                    and the close button live in the stack toolbar (ModalToolbar
+                    inside each route). The shared progressive blur lets content
+                    scroll beneath the toolbar without a hard material edge. */}
+                <Stack.Screen name="passage-editor" options={modalOptions(dark)} />
+                <Stack.Screen name="streak" options={modalOptions(dark)} />
+                <Stack.Screen name="profile" options={modalOptions(dark)} />
               </Stack>
             ) : null}
             {/* The splash backdrop inverts the scheme (light mode plays on

@@ -151,6 +151,35 @@ export function weeklyHistory(records: readonly SessionRecord[], now: number): b
   return out;
 }
 
+export type DayMinutes = {
+  dayKey: string;
+  /** Local-midnight ms for the day, so callers can format it without reparsing
+   * the key. */
+  ms: number;
+  minutes: number;
+  /** Whether the day cleared `DAILY_GOAL_MINUTES` — the calendar's filled cell. */
+  metGoal: boolean;
+};
+
+/** Practice minutes per day for the last `days` days ending today, oldest first.
+ * The streak calendar's grid; unlike `weeklyHistory` it keeps the raw minutes so
+ * a day can be shaded by effort rather than only met/missed. */
+export function dailyMinutes(
+  records: readonly SessionRecord[],
+  days: number,
+  now: number,
+): DayMinutes[] {
+  const byDay = minutesByDay(records);
+  const out: DayMinutes[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const ms = startOfLocalDayOffset(now, -i);
+    const key = dayKey(ms);
+    const minutes = byDay.get(key) ?? 0;
+    out.push({ dayKey: key, ms, minutes, metGoal: minutes >= DAILY_GOAL_MINUTES });
+  }
+  return out;
+}
+
 /** Consecutive days with ≥1 session, counting back from today — or from
  * yesterday when today has none yet (an empty morning doesn't break it). */
 export function streak(records: readonly SessionRecord[], now: number): number {

@@ -16,6 +16,11 @@ function monthDay(ms: number): string {
   return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 }
 
+/** Abbreviated month name for a timestamp, e.g. "Feb". */
+export function formatMonth(ms: number): string {
+  return MONTHS[new Date(ms).getMonth()];
+}
+
 /** Inclusive day span, e.g. "Feb 2 – Feb 15", collapsing to "Feb 2" when the
  * range is a single day. Used for the longest-streak caption. */
 export function formatDayRange(startMs: number, endMs: number): string {
